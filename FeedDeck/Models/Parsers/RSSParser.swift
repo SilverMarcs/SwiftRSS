@@ -20,7 +20,7 @@ struct RSSParser: FeedParser {
         if itemNodes.isEmpty {
             itemNodes = Array(document.xpath("//*[local-name()='item']"))
         }
-        return itemNodes.map { parseItem($0) }
+        return itemNodes.compactMap { parseItem($0) }
     }
 
     func parseMeta(from document: Fuzi.XMLDocument) -> FeedMeta {
@@ -31,10 +31,11 @@ struct RSSParser: FeedParser {
         return meta
     }
     
-    private func parseItem(_ itemNode: Fuzi.XMLElement) -> FeedItem {
+    private func parseItem(_ itemNode: Fuzi.XMLElement) -> FeedItem? {
+        guard let link = extractLink(from: itemNode, tag: "link") else { return nil }
         var item = FeedItem(
             title: itemNode.firstChild(tag: "title")?.stringValue ?? "",
-            link: extractLink(from: itemNode, tag: "link"),
+            link: link,
             contentHTML: nil,
             author: nil,
             publishedAt: nil,
@@ -88,12 +89,25 @@ struct RSSParser: FeedParser {
         return nil
     }
     
-    private func extractLink(from node: Fuzi.XMLElement, tag: String) -> URL {
-        if let linkString = node.firstChild(tag: tag)?.stringValue,
-           let url = URL(string: linkString, relativeTo: baseURL) {
+    private func extractLink(from node: Fuzi.XMLElement, tag: String) -> URL? {
+        // Try every <link>: an <atom:link> element can come first, and some feeds wrap the URL in whitespace.
+        for linkNode in node.children(tag: tag) {
+            let linkString = linkNode.stringValue
+            if let url = URL(string: linkString, relativeTo: baseURL)
+                ?? URL(string: linkString.trimmingCharacters(in: .whitespacesAndNewlines), relativeTo: baseURL) {
+                return url.absoluteURL
+            }
+        }
+        // Without a link, fall back to a permalink guid, then the enclosure, so items don't collapse into the feed URL.
+        if let guid = node.firstChild(tag: "guid"), guid["isPermaLink"] != "false",
+           let url = URL(string: guid.stringValue.trimmingCharacters(in: .whitespacesAndNewlines)), ["http", "https"].contains(url.scheme?.lowercased()) {
+            return url
+        }
+        if let urlString = node.firstChild(tag: "enclosure")?["url"],
+           let url = URL(string: urlString, relativeTo: baseURL) {
             return url.absoluteURL
         }
-        return baseURL
+        return nil
     }
     
     private func extractImageFromHTML(_ html: String) -> URL? {

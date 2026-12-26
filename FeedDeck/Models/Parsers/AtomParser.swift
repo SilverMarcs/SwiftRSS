@@ -14,7 +14,7 @@ struct AtomParser: FeedParser {
     func parseItems(from document: Fuzi.XMLDocument) throws -> [FeedItem] {
         let entryNodes = document.xpath("/feed/entry")
         let entries = entryNodes.isEmpty ? document.xpath("//*[local-name()='entry']") : entryNodes
-        return entries.map { parseItem($0) }
+        return entries.compactMap { parseItem($0) }
     }
     
     func parseMeta(from document: Fuzi.XMLDocument) -> FeedMeta {
@@ -27,10 +27,11 @@ struct AtomParser: FeedParser {
         return meta
     }
     
-    private func parseItem(_ entryNode: Fuzi.XMLElement) -> FeedItem {
+    private func parseItem(_ entryNode: Fuzi.XMLElement) -> FeedItem? {
+        guard let link = extractLink(from: entryNode) else { return nil }
         var item = FeedItem(
             title: entryNode.firstChild(tag: "title")?.stringValue ?? "",
-            link: extractLink(from: entryNode),
+            link: link,
             contentHTML: nil,
             author: nil,
             publishedAt: nil,
@@ -60,7 +61,7 @@ struct AtomParser: FeedParser {
         return item
     }
     
-    private func extractLink(from node: Fuzi.XMLElement) -> URL {
+    private func extractLink(from node: Fuzi.XMLElement) -> URL? {
         // Prefer rel="alternate" (the default when rel is missing, RFC 4287); Blogger lists rel="edit" first.
         let links = node.children(tag: "link").filter { $0["href"] != nil }
         let linkElement = links.first { ($0["rel"] ?? "alternate") == "alternate" }
@@ -70,7 +71,12 @@ struct AtomParser: FeedParser {
            let url = URL(string: href, relativeTo: baseURL) {
             return url.absoluteURL
         }
-        return baseURL
+        // Without a link, use the entry id only when it is a web URL, so entries don't collapse into the feed URL.
+        if let id = node.firstChild(tag: "id")?.stringValue,
+           let url = URL(string: id), ["http", "https"].contains(url.scheme?.lowercased()) {
+            return url
+        }
+        return nil
     }
     
     private func extractImageFromHTML(_ html: String) -> URL? {
