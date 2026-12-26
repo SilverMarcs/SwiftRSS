@@ -20,14 +20,16 @@ extension Date {
     }
 }
 
-enum RFCDate {
-    private static let iso8601: ISO8601DateFormatter = {
+// Called from feed parsing off the main actor. DateFormatter and ISO8601DateFormatter are thread-safe
+// for parsing (iOS 7+/macOS 10.9+); ISO8601DateFormatter is just not marked Sendable in the SDK.
+nonisolated enum RFCDate {
+    nonisolated(unsafe) private static let iso8601: ISO8601DateFormatter = {
         let f = ISO8601DateFormatter()
         f.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
         return f
     }()
     
-    private static let iso8601NoFractional: ISO8601DateFormatter = {
+    nonisolated(unsafe) private static let iso8601NoFractional: ISO8601DateFormatter = {
         let f = ISO8601DateFormatter()
         f.formatOptions = [.withInternetDateTime]
         return f

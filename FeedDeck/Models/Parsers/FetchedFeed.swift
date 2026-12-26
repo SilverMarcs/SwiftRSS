@@ -1,6 +1,6 @@
 import Foundation
 
-struct FetchedFeed: Sendable {
+nonisolated struct FetchedFeed: Sendable {
     let metadata: FeedMeta
     let items: [FeedItem]
 }

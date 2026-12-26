@@ -1,7 +1,9 @@
 import Foundation
 import Fuzi
 
-enum FeedService {
+// Fetch and parse run off the main actor; only the Sendable FetchedFeed comes back to the caller.
+nonisolated enum FeedService {
+    @concurrent
     static func fetch(url: URL) async throws -> FetchedFeed {
         var request = URLRequest(url: url)
         // A stalled host otherwise holds the refresh for URLSession's 60s default.
