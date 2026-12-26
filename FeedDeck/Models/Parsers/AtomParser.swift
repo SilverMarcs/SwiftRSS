@@ -61,8 +61,12 @@ struct AtomParser: FeedParser {
     }
     
     private func extractLink(from node: Fuzi.XMLElement) -> URL {
-        if let linkElement = node.firstChild(tag: "link"),
-           let href = linkElement["href"],
+        // Prefer rel="alternate" (the default when rel is missing, RFC 4287); Blogger lists rel="edit" first.
+        let links = node.children(tag: "link").filter { $0["href"] != nil }
+        let linkElement = links.first { ($0["rel"] ?? "alternate") == "alternate" }
+            ?? links.first { $0["type"] == "text/html" }
+            ?? links.first
+        if let href = linkElement?["href"],
            let url = URL(string: href, relativeTo: baseURL) {
             return url.absoluteURL
         }
