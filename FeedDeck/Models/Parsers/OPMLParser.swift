@@ -22,8 +22,9 @@ class OPMLParser: NSObject, XMLParserDelegate {
     // MARK: - XMLParserDelegate
     
     func parser(_ parser: XMLParser, didStartElement elementName: String, namespaceURI: String?, qualifiedName qName: String?, attributes attributeDict: [String : String] = [:]) {
-        if elementName == "outline", let type = attributeDict["type"], type == "rss" {
-            currentUrl = attributeDict["xmlUrl"]
+        // Exporters vary type ("rss", "RSS", "atom" or none), so any outline with an xmlUrl is a feed.
+        if elementName == "outline", let xmlUrl = attributeDict["xmlUrl"], !xmlUrl.isEmpty {
+            currentUrl = xmlUrl
         }
     }
     
@@ -31,9 +32,12 @@ class OPMLParser: NSObject, XMLParserDelegate {
         if elementName == "outline",
            let urlString = currentUrl,
            let url = URL(string: urlString) {
-            let secureUrl = url.scheme?.lowercased() == "http"
-                ? URL(string: urlString.replacingOccurrences(of: "http://", with: "https://")) ?? url
-                : url
+            var secureUrl = url
+            if url.scheme?.lowercased() == "http",
+               var components = URLComponents(url: url, resolvingAgainstBaseURL: false) {
+                components.scheme = "https"
+                secureUrl = components.url ?? url
+            }
             
             urls.append(secureUrl)
             currentUrl = nil
