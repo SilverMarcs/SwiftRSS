@@ -42,9 +42,12 @@ struct ArticleRow: View {
     var standardBody: some View {
         VStack(alignment: .leading) {
             if let imageURL = article.featuredImageURL {
-                CachedAsyncImage(url: imageURL, targetSize: 400)
-                    .aspectRatio(16/9, contentMode: .fill)
-                    .clipped()
+                Color.clear
+                    .aspectRatio(16/9, contentMode: .fit)
+                    .overlay {
+                        CachedAsyncImage(url: imageURL, targetSize: 400)
+                            .scaledToFill()
+                    }
                     .clipShape(.rect(cornerRadius: 10))
             }
 
