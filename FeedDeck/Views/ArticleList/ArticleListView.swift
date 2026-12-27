@@ -121,7 +121,7 @@ struct ArticleListView: View {
                 .confirmationDialog("Mark All as Read", isPresented: $showingMarkAllReadAlert) {
                     Button("Cancel", role: .cancel) { }
                     Button("Mark All Read", role: .destructive) {
-                        for article in articles { article.isRead = true }
+                        for article in articles where !article.isRead { article.isRead = true }
                     }
                 } message: {
                     Text("Are you sure you want to mark all \(articles.count) articles as read?")
