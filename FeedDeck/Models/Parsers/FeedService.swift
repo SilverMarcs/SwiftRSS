@@ -4,6 +4,8 @@ import Fuzi
 enum FeedService {
     static func fetch(url: URL) async throws -> FetchedFeed {
         var request = URLRequest(url: url)
+        // A stalled host otherwise holds the refresh for URLSession's 60s default.
+        request.timeoutInterval = 20
         request.setValue("application/rss+xml, application/atom+xml, application/xml;q=0.9, text/xml;q=0.8, */*;q=0.5",
                          forHTTPHeaderField: "Accept")
 
