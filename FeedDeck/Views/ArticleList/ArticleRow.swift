@@ -141,6 +141,7 @@ struct ArticleRow: View {
     var readButton: some View {
         Button {
             article.isRead.toggle()
+            modelContext.saveUserEdit()
         } label: {
             Label(article.isRead ? "Mark Unread" : "Mark Read", systemImage: article.isRead ? "largecircle.fill.circle" : "circle")
         }
@@ -149,6 +150,7 @@ struct ArticleRow: View {
     var starButton: some View {
         Button {
             article.isStarred.toggle()
+            modelContext.saveUserEdit()
         } label: {
             Label(article.isStarred ? "Unstar" : "Star", systemImage: article.isStarred ? "star.fill" : "star")
         }
