@@ -82,11 +82,12 @@ final class FeedStore {
         for (id, item) in fetchedByID where retainedIDs.contains(id) {
             let publishedAt = datesByID[id] ?? .distantPast
             if let article = storedByID[id] {
-                article.link = item.link
-                article.title = item.title
-                article.author = item.author
-                article.featuredImageURL = item.featuredImageURL
-                article.publishedAt = publishedAt
+                // Assigning an equal value still marks the article changed, so the save would rewrite every row.
+                if article.link != item.link { article.link = item.link }
+                if article.title != item.title { article.title = item.title }
+                if article.author != item.author { article.author = item.author }
+                if article.featuredImageURL != item.featuredImageURL { article.featuredImageURL = item.featuredImageURL }
+                if article.publishedAt != publishedAt { article.publishedAt = publishedAt }
             } else {
                 modelContext.insert(Article(
                     feed: feed,
