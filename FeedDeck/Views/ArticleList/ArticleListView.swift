@@ -11,6 +11,7 @@ import Combine
 
 struct ArticleListView: View {
     @Environment(FeedStore.self) private var store
+    @Environment(\.modelContext) private var modelContext
     @Environment(\.scenePhase) private var scenePhase
 
     /// Every article, newest first. All and Unread filter this in memory; because this view
@@ -200,6 +201,7 @@ extension ArticleListView {
                     Button("Cancel", role: .cancel) { }
                     Button("Mark All Read", role: .destructive) {
                         for article in articles where !article.isRead { article.isRead = true }
+                        modelContext.saveUserEdit()
                     }
                 } message: {
                     Text("Are you sure you want to mark all \(articles.count) articles as read?")
