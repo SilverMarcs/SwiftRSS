@@ -116,7 +116,8 @@ final class FeedStore {
 
     // MARK: - Feed Management
 
-    func addFeed(url: URL) async throws {
+    /// `save: false` leaves the save to the caller, so bulk imports save once instead of once per feed.
+    func addFeed(url: URL, save: Bool = true) async throws {
         let descriptor = FetchDescriptor<Feed>(predicate: #Predicate { $0.url == url })
         guard try modelContext.fetch(descriptor).isEmpty else { return }
 
@@ -131,7 +132,7 @@ final class FeedStore {
         )
         modelContext.insert(feed)
         mergeArticles(result.items, into: feed)
-        try modelContext.save()
+        if save { try modelContext.save() }
     }
 
     func removeFeed(url: URL) {
@@ -157,7 +158,7 @@ final class FeedStore {
                 guard let url = pending.popLast() else { return }
                 group.addTask {
                     do {
-                        try await self.addFeed(url: url)
+                        try await self.addFeed(url: url, save: false)
                         return nil
                     } catch {
                         return url
@@ -171,6 +172,7 @@ final class FeedStore {
                 if !Task.isCancelled { startNext() }
             }
         }
+        try? modelContext.save()
         return failed
     }
 
