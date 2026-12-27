@@ -12,7 +12,7 @@ struct DiscoverFeedRow: View {
     let feed: StarterFeed
     let state: FeedRowState
     let onAdd: () async -> Void
-    let onRemove: () async -> Void
+    let onRemove: () -> Void
 
     var body: some View {
         HStack(spacing: 12) {
@@ -40,12 +40,12 @@ struct DiscoverFeedRow: View {
                         .imageScale(.large)
                 }
                 .buttonStyle(.plain)
-            case .adding, .removing:
+            case .adding:
                 ProgressView()
                     .controlSize(.small)
             case .added:
                 Button {
-                    Task { await onRemove() }
+                    onRemove()
                 } label: {
                     Image(systemName: "checkmark.circle.fill")
                         .foregroundStyle(.green)

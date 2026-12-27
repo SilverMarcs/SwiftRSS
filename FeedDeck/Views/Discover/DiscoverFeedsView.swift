@@ -7,10 +7,9 @@
 
 import SwiftUI
 import SwiftData
-import SwiftMediaViewer
 
 enum FeedRowState {
-    case available, adding, added, removing
+    case available, adding, added
 }
 
 struct DiscoverFeedsView: View {
@@ -21,7 +20,6 @@ struct DiscoverFeedsView: View {
 
     @State private var searchText = ""
     @State private var isAdding: Set<String> = []
-    @State private var isRemoving: Set<String> = []
     @State private var addedFeeds: Set<String> = []
     @State private var showAddByURL = false
 
@@ -49,9 +47,6 @@ struct DiscoverFeedsView: View {
     }
 
     private func feedState(for feed: StarterFeed) -> FeedRowState {
-        if isRemoving.contains(feed.url) {
-            return .removing
-        }
         if existingFeedURLs.contains(feed.url) || addedFeeds.contains(feed.url) {
             return .added
         }
@@ -73,7 +68,7 @@ struct DiscoverFeedsView: View {
                                     feed: feed,
                                     state: feedState(for: feed),
                                     onAdd: { await addFeed(feed) },
-                                    onRemove: { await removeFeed(feed) }
+                                    onRemove: { removeFeed(feed) }
                                 )
                             }
                         } header: {
@@ -123,11 +118,8 @@ struct DiscoverFeedsView: View {
         }
     }
 
-    private func removeFeed(_ feed: StarterFeed) async {
+    private func removeFeed(_ feed: StarterFeed) {
         guard let url = URL(string: feed.url) else { return }
-        isRemoving.insert(feed.url)
-        defer { isRemoving.remove(feed.url) }
-
         store.removeFeed(url: url)
         addedFeeds.remove(feed.url)
     }

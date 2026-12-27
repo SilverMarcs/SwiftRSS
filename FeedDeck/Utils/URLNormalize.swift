@@ -25,7 +25,7 @@ enum URLNormalizer {
         if let items = comps.queryItems, !items.isEmpty {
             let filtered = items
                 .filter { item in
-                    guard let name = item.name.lowercased() as String? else { return false }
+                    let name = item.name.lowercased()
                     if trackingParams.contains(name) { return false }
                     // Drop empty values
                     if (item.value ?? "").isEmpty { return false }

@@ -6,12 +6,8 @@
 //
 
 import SwiftUI
-import SwiftData
-import SwiftMediaViewer
 
 struct ArticleReaderView: View {
-    @Environment(\.modelContext) private var modelContext
-
     let article: Article
 
     var body: some View {
