@@ -14,7 +14,7 @@ struct ArticleReaderView: View {
         if let link = article.link {
             ReederSpecificView(url: link)
                 .onAppear {
-                    article.isRead = true
+                    if !article.isRead { article.isRead = true }
                 }
                 .toolbar {
                     ToolbarItemGroup(placement: .platformBar) {
