@@ -14,6 +14,7 @@ struct ReederSpecificView: View {
     
     @State var extractedText: String? = nil
     @State private var showAISheet = false
+    @State private var summaryModel = AISummaryModel()
     
     @Namespace private var aiTransition
     
@@ -48,7 +49,8 @@ struct ReederSpecificView: View {
             if let text = extractedText {
                 AISummaryView(
                     instructions: "You are a helpful assistant that creates concise summaries of articles.",
-                    prompt: "Summarize this article concisely:\n\(text)"
+                    prompt: "Summarize this article concisely:\n\(text)",
+                    model: summaryModel
                 )
                     .presentationDetents([.medium])
                     .presentationDragIndicator(.visible)

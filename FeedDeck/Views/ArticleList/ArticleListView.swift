@@ -22,6 +22,7 @@ struct ArticleListView: View {
     @State private var showingMarkAllReadAlert = false
     @State private var isRefreshableInFlight = false
     @State private var showAISummarySheet = false
+    @State private var summaryModel = AISummaryModel()
 
     private var todaysArticleTitles: [String] {
         let cal = Calendar.current
@@ -162,7 +163,8 @@ struct ArticleListView: View {
             AISummaryView(
                 instructions: "You summarize a list of news article headlines published today. For each important article, write a plain 1-2 sentence paragraph. Do not reference, quote, or repeat the article titles. Separate each summary with a blank line. Skip articles that are not important.",
                 prompt: "Articles published today:\n\n" + titles.map { "- \($0)" }.joined(separator: "\n"),
-                navigationTitle: "Summary of \(filter.displayName)"
+                navigationTitle: "Summary of \(filter.displayName)",
+                model: summaryModel
             )
             .presentationDetents([.medium, .large])
             .presentationDragIndicator(.visible)
