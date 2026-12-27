@@ -1,10 +1,3 @@
-//
-//  ReederSpecifivView.swift
-//  SwiftRSS
-//
-//  Created by Zabir Raihan on 21/10/2025.
-//
-
 import SwiftUI
 import SwiftMediaViewer
 import Reeeed

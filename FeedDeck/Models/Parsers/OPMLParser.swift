@@ -1,10 +1,3 @@
-//
-//  OPMLParser.swift
-//  SwiftRSS
-//
-//  Created by Zabir Raihan on 20/10/2025.
-//
-
 import Foundation
 
 class OPMLParser: NSObject, XMLParserDelegate {

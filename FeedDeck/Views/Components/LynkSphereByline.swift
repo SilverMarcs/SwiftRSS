@@ -1,10 +1,3 @@
-//
-//  LynkSphereByline.swift
-//  SwiftRSS
-//
-//  Created by Zabir Raihan on 07/04/2026.
-//
-
 import SwiftUI
 
 struct LynkSphereByline: View {

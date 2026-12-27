@@ -1,10 +1,3 @@
-//
-//  SwiftRSSApp.swift
-//  SwiftRSS
-//
-//  Created by Zabir Raihan on 05/09/2025.
-//
-
 import SwiftUI
 import SwiftData
 

@@ -1,10 +1,3 @@
-//
-//  AtomParser.swift
-//  SwiftRSS
-//
-//  Created by Zabir Raihan on 23/10/2025.
-//
-
 import Foundation
 import Fuzi
 

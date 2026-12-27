@@ -1,10 +1,3 @@
-//
-//  AISummaryView.swift
-//  SwiftRSS
-//
-//  Created by Zabir Raihan on 07/09/2025.
-//
-
 import SwiftUI
 
 struct AISummaryView: View {
