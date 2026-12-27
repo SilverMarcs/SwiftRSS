@@ -10,9 +10,6 @@ import Fuzi
 
 nonisolated struct RSSParser: FeedParser {
     let baseURL: URL
-    private let imgRegex: NSRegularExpression? = {
-        try? NSRegularExpression(pattern: #"<img[^>]+src=["\']([^"\']+)["\']"#, options: .caseInsensitive)
-    }()
     
     func parseItems(from document: Fuzi.XMLDocument) throws -> [FeedItem] {
         var itemNodes = Array(document.xpath("/rss/channel/item"))
@@ -108,19 +105,6 @@ nonisolated struct RSSParser: FeedParser {
             return url.absoluteURL
         }
         return nil
-    }
-    
-    private func extractImageFromHTML(_ html: String) -> URL? {
-        guard let regex = imgRegex else { return nil }
-        
-        let range = NSRange(html.startIndex..., in: html)
-        guard let match = regex.firstMatch(in: html, range: range) else { return nil }
-        
-        let urlRange = match.range(at: 1)
-        guard let swiftRange = Range(urlRange, in: html) else { return nil }
-        
-        let urlString = String(html[swiftRange])
-        return URL(string: urlString, relativeTo: baseURL)?.absoluteURL
     }
     
 }
