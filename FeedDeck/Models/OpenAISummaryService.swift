@@ -23,9 +23,20 @@ struct OpenAISummaryService {
             throw Failure("OpenAI returned an invalid response.")
         }
         guard (200..<300).contains(response.statusCode) else {
-            switch response.statusCode {
-            case 401:
+            // OpenAI's 401 message echoes part of the key, so it keeps the custom text.
+            if response.statusCode == 401 {
                 throw Failure("Check your OpenAI API key in Settings.")
+            }
+            var body = Data()
+            for try await byte in bytes {
+                body.append(byte)
+                if body.count >= 16_384 { break }
+            }
+            if let message = try? JSONDecoder().decode(Event.Response.self, from: body).error?.message,
+               !message.isEmpty {
+                throw Failure(message)
+            }
+            switch response.statusCode {
             case 429:
                 throw Failure("OpenAI usage limit reached. Check your quota or try again later.")
             default:
