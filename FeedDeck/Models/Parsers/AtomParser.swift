@@ -79,20 +79,4 @@ nonisolated struct AtomParser: FeedParser {
         return nil
     }
     
-    private func extractImageFromHTML(_ html: String) -> URL? {
-        let pattern = #"<img[^>]+src=["\']([^"\']+)["\']"#
-        guard let regex = try? NSRegularExpression(pattern: pattern, options: .caseInsensitive) else {
-            return nil
-        }
-        
-        let range = NSRange(html.startIndex..., in: html)
-        guard let match = regex.firstMatch(in: html, range: range) else { return nil }
-        
-        let urlRange = match.range(at: 1)
-        guard let swiftRange = Range(urlRange, in: html) else { return nil }
-        
-        let urlString = String(html[swiftRange])
-        return URL(string: urlString, relativeTo: baseURL)?.absoluteURL
-    }
-    
 }
