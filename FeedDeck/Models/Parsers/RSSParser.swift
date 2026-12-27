@@ -8,7 +8,7 @@
 import Foundation
 import Fuzi
 
-struct RSSParser: FeedParser {
+nonisolated struct RSSParser: FeedParser {
     let baseURL: URL
     private let imgRegex: NSRegularExpression? = {
         try? NSRegularExpression(pattern: #"<img[^>]+src=["\']([^"\']+)["\']"#, options: .caseInsensitive)

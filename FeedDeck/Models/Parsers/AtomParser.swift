@@ -8,7 +8,7 @@
 import Foundation
 import Fuzi
 
-struct AtomParser: FeedParser {
+nonisolated struct AtomParser: FeedParser {
     let baseURL: URL
     
     func parseItems(from document: Fuzi.XMLDocument) throws -> [FeedItem] {

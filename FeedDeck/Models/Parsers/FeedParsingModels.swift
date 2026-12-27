@@ -7,7 +7,7 @@
 
 import Foundation
 
-struct FeedItem: Sendable {
+nonisolated struct FeedItem: Sendable {
     var title: String
     var link: URL
     var contentHTML: String?
@@ -16,7 +16,7 @@ struct FeedItem: Sendable {
     var featuredImageURL: URL?
 }
 
-struct FeedMeta: Sendable {
+nonisolated struct FeedMeta: Sendable {
     var title: String?
     var thumbnailURL: URL?
 
@@ -26,9 +26,9 @@ struct FeedMeta: Sendable {
     }
 }
 
-enum FeedFormat { case rss2, atom }
+nonisolated enum FeedFormat { case rss2, atom }
 
-enum FeedError: Error {
+nonisolated enum FeedError: Error {
     case invalidResponse
     case notFeed
     case badStatus(Int)
