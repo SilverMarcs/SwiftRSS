@@ -14,8 +14,8 @@ nonisolated enum FeedService {
         let (data, response) = try await URLSession.shared.data(for: request)
         guard let response = response as? HTTPURLResponse else { throw FeedError.invalidResponse }
         guard (200..<300).contains(response.statusCode) else { throw FeedError.badStatus(response.statusCode) }
-        guard let format = detectFormat(from: data),
-              let document = try? Fuzi.XMLDocument(data: data) else { throw FeedError.notFeed }
+        guard let document = try? Fuzi.XMLDocument(data: data),
+              let format = detectFormat(of: document, data: data) else { throw FeedError.notFeed }
 
         let parser: any FeedParser = switch format {
         case .rss2: RSSParser(baseURL: url)
@@ -27,7 +27,15 @@ nonisolated enum FeedService {
         )
     }
 
-    private static func detectFormat(from data: Data) -> FeedFormat? {
+    private static func detectFormat(of document: Fuzi.XMLDocument, data: Data) -> FeedFormat? {
+        // The root element decides. libxml2 has already handled the BOM, the declared encoding
+        // (UTF-16, ISO-8859-1, ...) and any stylesheet or comment prolog, which a byte prefix can't.
+        switch document.root?.tag?.lowercased() {
+        case "rss", "rdf": return .rss2
+        case "feed": return .atom
+        default: break
+        }
+        // Unusual root: keep the old check on the first 512 bytes.
         let prefix = String(data: data.prefix(512), encoding: .utf8)?.lowercased() ?? ""
         if prefix.contains("<rss") || prefix.contains("<rdf") { return .rss2 }
         if prefix.contains("<feed") { return .atom }
