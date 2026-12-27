@@ -68,6 +68,15 @@ enum StarterFeedCategory: String, CaseIterable {
         Self.allFeeds.filter { $0.category == rawValue }
     }
 
+    func feeds(matching searchText: String) -> [StarterFeed] {
+        guard !searchText.isEmpty else { return feeds }
+        let query = searchText.lowercased()
+        return feeds.filter {
+            $0.name.lowercased().contains(query) ||
+            $0.category.lowercased().contains(query)
+        }
+    }
+
     static let allFeeds: [StarterFeed] = [
         // MARK: - Tech
         StarterFeed(name: "The Verge", url: "https://www.theverge.com/rss/index.xml", category: "Tech"),

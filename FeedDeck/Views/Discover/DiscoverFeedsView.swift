@@ -27,25 +27,6 @@ struct DiscoverFeedsView: View {
         Set(existingFeeds.compactMap { $0.url?.absoluteString })
     }
 
-    private var filteredCategories: [StarterFeedCategory] {
-        if searchText.isEmpty {
-            return StarterFeedCategory.allCases
-        }
-        return StarterFeedCategory.allCases.filter { category in
-            !filteredFeeds(for: category).isEmpty
-        }
-    }
-
-    private func filteredFeeds(for category: StarterFeedCategory) -> [StarterFeed] {
-        let feeds = category.feeds
-        if searchText.isEmpty { return feeds }
-        let query = searchText.lowercased()
-        return feeds.filter {
-            $0.name.lowercased().contains(query) ||
-            $0.category.lowercased().contains(query)
-        }
-    }
-
     private func feedState(for feed: StarterFeed) -> FeedRowState {
         if existingFeedURLs.contains(feed.url) || addedFeeds.contains(feed.url) {
             return .added
@@ -59,8 +40,8 @@ struct DiscoverFeedsView: View {
     var body: some View {
         NavigationStack {
             List {
-                ForEach(filteredCategories, id: \.self) { category in
-                    let feeds = filteredFeeds(for: category)
+                ForEach(StarterFeedCategory.allCases, id: \.self) { category in
+                    let feeds = category.feeds(matching: searchText)
                     if !feeds.isEmpty {
                         Section {
                             ForEach(feeds) { feed in
