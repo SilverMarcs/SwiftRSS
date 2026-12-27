@@ -56,7 +56,6 @@ struct ContentView: View {
             .toolbarTitleDisplayMode(isIPad ? .inline : .inlineLarge)
             .refreshable {
                 await store.refreshAll()
-                lastRefreshDate = Date.now.timeIntervalSince1970
             }
             #if os(macOS)
             .safeAreaBar(edge: .bottom) {
@@ -149,7 +148,6 @@ struct ContentView: View {
                 let oneHour: TimeInterval = 3600
                 if Date.now.timeIntervalSince1970 - lastRefreshDate < oneHour { return }
                 await store.refreshAll()
-                lastRefreshDate = Date.now.timeIntervalSince1970
             }
         }
         .environment(\.openURL, OpenURLAction { url in
