@@ -11,8 +11,7 @@ struct AISummaryView: View {
     let instructions: String
     let prompt: String
     var navigationTitle: String = "AI Summary"
-
-    @State private var model = AISummaryModel()
+    let model: AISummaryModel
 
     var body: some View {
         NavigationStack {

@@ -8,9 +8,11 @@ final class AISummaryModel {
     private(set) var summary = ""
     private(set) var isLoading = false
     private(set) var errorMessage: String?
+    private var completedRequest: [String]?
 
     func generate(instructions: String, prompt: String) async {
-        guard !prompt.isEmpty else { return }
+        guard !prompt.isEmpty, completedRequest != [instructions, prompt] else { return }
+        completedRequest = nil
         isLoading = true
         summary = ""
         errorMessage = nil
@@ -36,6 +38,9 @@ final class AISummaryModel {
 
         if !Task.isCancelled, summary.isEmpty, errorMessage == nil {
             errorMessage = "No summary returned. Try again."
+        }
+        if !Task.isCancelled, !summary.isEmpty, errorMessage == nil {
+            completedRequest = [instructions, prompt]
         }
     }
 
