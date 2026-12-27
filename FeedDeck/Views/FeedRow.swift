@@ -25,6 +25,6 @@ struct FeedRow: View {
                     .imageScale(.small)
             }
         }
-        .badge(feed.articles?.filter { !$0.isRead }.count ?? 0)
+        .badge(feed.articles?.count(where: { !$0.isRead }) ?? 0)
     }
 }

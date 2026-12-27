@@ -7,8 +7,6 @@
 
 import SwiftUI
 import SwiftData
-import Reeeed
-import SwiftMediaViewer
 
 struct ContentView: View {
     @Environment(FeedStore.self) private var store
@@ -26,7 +24,6 @@ struct ContentView: View {
     @AppStorage("openLinksInReaderView") private var openLinksInReaderView = true
     @AppStorage("lastRefreshDate") private var lastRefreshDate: Double = 0
     @AppStorage("hasCompletedOnboarding") private var hasCompletedOnboarding = false
-    @AppStorage("userName") private var userName = ""
 
     @Namespace private var transition
 
@@ -167,7 +164,6 @@ struct ContentView: View {
             set: { if !$0 { hasCompletedOnboarding = true } }
         )) {
             OnboardingView()
-                .interactiveDismissDisabled(false)
         }
     }
 

@@ -32,7 +32,6 @@ struct SettingsView: View {
     @Environment(\.dismiss) var dismiss
     @Environment(\.modelContext) private var modelContext
     @Environment(FeedStore.self) private var store
-    @AppStorage("userName") private var userName = ""
     @AppStorage("openLinksInReaderView") private var openLinksInReaderView = true
     @AppStorage("hasCompletedOnboarding") private var hasCompletedOnboarding = false
     @AppStorage("showOpenAIApiKeyField") private var showOpenAIApiKeyField = false
@@ -46,10 +45,6 @@ struct SettingsView: View {
     var body: some View {
         NavigationStack {
             Form {
-//                Section("Profile") {
-//                    TextField("Your Name", text: $userName)
-//                }
-
                 Section("OPML") {
                     Button {
                         showFileImporter = true
