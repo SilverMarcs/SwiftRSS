@@ -15,7 +15,10 @@ struct ArticleRow: View {
     let article: Article
 
     var body: some View {
-        Group {
+        // A single-child stack, not a Group: a Group around an if/else lets the
+        // row stand for any number of views, so List must build every row's
+        // body up front to count them instead of building only visible rows.
+        VStack(spacing: 0) {
             if isMacOrPad {
                 compactBody
             } else {
