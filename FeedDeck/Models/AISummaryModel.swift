@@ -61,6 +61,17 @@ final class AISummaryModel {
             return
         }
 
+        // The on-device model has a 4,096-token context, so long articles are cut down to fit.
+        do {
+            try await streamWithAppleIntelligence(instructions: instructions, prompt: String(prompt.prefix(10_000)))
+        } catch let error as LanguageModelSession.GenerationError {
+            guard case .exceededContextWindowSize = error else { throw error }
+            summary = ""
+            try await streamWithAppleIntelligence(instructions: instructions, prompt: String(prompt.prefix(5_000)))
+        }
+    }
+
+    private func streamWithAppleIntelligence(instructions: String, prompt: String) async throws {
         let session = LanguageModelSession(instructions: instructions)
         for try await partial in session.streamResponse(to: prompt) {
             try Task.checkCancellation()
