@@ -1,3 +1,4 @@
+import CryptoKit
 import Foundation
 import Fuzi
 
@@ -23,7 +24,8 @@ nonisolated enum FeedService {
         }
         return FetchedFeed(
             metadata: parser.parseMeta(from: document),
-            items: try parser.parseItems(from: document)
+            items: try parser.parseItems(from: document),
+            bodyHash: SHA256.hash(data: data)
         )
     }
 
