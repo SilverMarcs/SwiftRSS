@@ -5,6 +5,7 @@
 //  Created by Zabir Raihan on 06/09/2025.
 //
 
+import CryptoKit
 import SwiftUI
 import SwiftData
 
@@ -16,6 +17,21 @@ final class FeedStore {
 
     @ObservationIgnored
     let modelContext: ModelContext
+
+    /// What each feed URL's last saved merge was based on. A refresh that gets the same key skips the merge.
+    @ObservationIgnored
+    private var lastMerges: [URL: MergeKey] = [:]
+
+    /// The article count the last saved refresh left behind. Any other count means rows were added or
+    /// deleted outside our merges (sync from another device, adding or removing a feed).
+    @ObservationIgnored
+    private var expectedArticleCount: Int?
+
+    private struct MergeKey: Equatable {
+        let bodyHash: SHA256.Digest
+        let limitArticlesPerFeed: Bool
+        let feedIDs: Set<PersistentIdentifier>
+    }
 
     init(modelContext: ModelContext) {
         self.modelContext = modelContext
@@ -37,6 +53,13 @@ final class FeedStore {
 
         let feedURLs = Set(feeds.compactMap(\.url))
         var fetchedAny = false
+        let feedsByURL = Dictionary(grouping: feeds, by: \.url)
+        var merges: [URL: MergeKey] = [:]
+        let articleCount = try? modelContext.fetchCount(FetchDescriptor<Article>())
+        if articleCount == nil || articleCount != expectedArticleCount {
+            lastMerges.removeAll()
+        }
+        var mergedDelta = 0
 
         await withTaskGroup(of: (URL, FetchedFeed?).self) { group in
             for url in feedURLs {
@@ -49,19 +72,35 @@ final class FeedStore {
                 guard !Task.isCancelled, let result else { continue }
                 fetchedAny = true
 
-                for feed in feeds where feed.url == url && !feed.isDeleted && feed.modelContext != nil {
-                    mergeArticles(result.items, into: feed)
+                let targets = (feedsByURL[url] ?? []).filter { !$0.isDeleted && $0.modelContext != nil }
+                let key = MergeKey(
+                    bodyHash: result.bodyHash,
+                    limitArticlesPerFeed: UserDefaults.standard.bool(forKey: "limitArticlesPerFeed"),
+                    feedIDs: Set(targets.map(\.persistentModelID))
+                )
+                // The same body was already merged into these same feeds and saved.
+                guard lastMerges[url] != key else { continue }
+                for feed in targets {
+                    mergedDelta += mergeArticles(result.items, into: feed)
                 }
+                merges[url] = key
             }
         }
-        try? modelContext.save()
+        do {
+            try modelContext.save()
+            lastMerges.merge(merges) { $1 }
+            expectedArticleCount = articleCount.map { $0 + mergedDelta }
+        } catch {}
 
         guard fetchedAny, !Task.isCancelled else { return false }
         UserDefaults.standard.set(Date.now.timeIntervalSince1970, forKey: "lastRefreshDate")
         return true
     }
 
-    private func mergeArticles(_ items: [FeedItem], into feed: Feed) {
+    /// Returns the number of articles inserted minus the number deleted.
+    @discardableResult
+    private func mergeArticles(_ items: [FeedItem], into feed: Feed) -> Int {
+        var delta = 0
         let storedArticles = feed.articles ?? []
         let storedByID = Dictionary(
             storedArticles.map { ($0.articleID, $0) },
@@ -106,12 +145,15 @@ final class FeedStore {
                     featuredImageURL: item.featuredImageURL,
                     publishedAt: publishedAt
                 ))
+                delta += 1
             }
         }
 
         for article in storedArticles where !retainedIDs.contains(article.articleID) || storedByID[article.articleID] !== article {
             modelContext.delete(article)
+            delta -= 1
         }
+        return delta
     }
 
     // MARK: - Feed Management
