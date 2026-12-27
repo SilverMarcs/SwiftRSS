@@ -103,11 +103,10 @@ struct FeedPickerPage: View {
 
     private func addSelectedFeeds() async {
         isAdding = true
-        for feed in StarterFeedCategory.allFeeds where selectedFeeds.contains(feed.url) {
-            if let url = URL(string: feed.url) {
-                try? await store.addFeed(url: url)
-            }
-        }
+        let urls = StarterFeedCategory.allFeeds
+            .filter { selectedFeeds.contains($0.url) }
+            .compactMap { URL(string: $0.url) }
+        await store.addFeeds(urls: urls)
         onComplete()
     }
 }

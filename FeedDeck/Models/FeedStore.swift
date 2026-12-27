@@ -134,10 +134,50 @@ final class FeedStore {
 
     // MARK: - OPML
 
+    /// Adds feeds a few at a time so slow servers overlap instead of queueing.
+    /// A feed that fails doesn't stop the others; the failed URLs are returned.
+    @discardableResult
+    func addFeeds(urls: [URL], maxConcurrent: Int = 8) async -> [URL] {
+        var seen = Set<URL>()
+        var pending = Array(urls.filter { seen.insert($0).inserted }.reversed())
+        var failed: [URL] = []
+
+        await withTaskGroup(of: URL?.self) { group in
+            func startNext() {
+                guard let url = pending.popLast() else { return }
+                group.addTask {
+                    do {
+                        try await self.addFeed(url: url)
+                        return nil
+                    } catch {
+                        return url
+                    }
+                }
+            }
+
+            for _ in 0..<maxConcurrent { startNext() }
+            for await failedURL in group {
+                if let failedURL { failed.append(failedURL) }
+                if !Task.isCancelled { startNext() }
+            }
+        }
+        return failed
+    }
+
     func importOPML(data: Data) async throws {
         let urls = OPMLParser.parse(data: data)
-        for url in urls {
-            try await addFeed(url: url)
+        let failed = await addFeeds(urls: urls)
+        if !failed.isEmpty {
+            throw OPMLImportError(failedCount: failed.count, totalCount: urls.count)
         }
+    }
+}
+
+struct OPMLImportError: LocalizedError {
+    let failedCount: Int
+    let totalCount: Int
+
+    var errorDescription: String? {
+        "Couldn't add \(failedCount) of \(totalCount) feeds. The rest were imported."
     }
 }
