@@ -179,7 +179,12 @@ extension ArticleListView {
         .refreshable {
             isRefreshableInFlight = true
             defer { isRefreshableInFlight = false }
-            await store.refreshAll()
+            // A single feed's list only needs that feed.
+            if case .feed(let feed) = filter, let url = feed.url {
+                await store.refresh(feedURLs: [url])
+            } else {
+                await store.refreshAll()
+            }
         }
         .toolbar {
             ToolbarItem(placement: .platformBar) {

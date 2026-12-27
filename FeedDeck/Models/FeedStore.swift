@@ -43,6 +43,13 @@ final class FeedStore {
     /// lastRefreshDate stamped, so a cancelled or offline refresh doesn't hold off auto-refresh for an hour.
     @discardableResult
     func refreshAll() async -> Bool {
+        await refresh(feedURLs: nil)
+    }
+
+    /// Refreshes only the feeds with these URLs, or every feed when nil. Only a full refresh stamps
+    /// lastRefreshDate, since a single feed being current says nothing about the others.
+    @discardableResult
+    func refresh(feedURLs only: Set<URL>?) async -> Bool {
         activeRefreshes += 1
         defer { activeRefreshes -= 1 }
 
@@ -51,7 +58,7 @@ final class FeedStore {
             feeds = try modelContext.fetch(FetchDescriptor<Feed>())
         } catch { return false }
 
-        let feedURLs = Set(feeds.compactMap(\.url))
+        let feedURLs = Set(feeds.compactMap(\.url)).filter { only?.contains($0) ?? true }
         var fetchedAny = false
         let feedsByURL = Dictionary(grouping: feeds, by: \.url)
         var merges: [URL: MergeKey] = [:]
@@ -93,7 +100,9 @@ final class FeedStore {
         } catch {}
 
         guard fetchedAny, !Task.isCancelled else { return false }
-        UserDefaults.standard.set(Date.now.timeIntervalSince1970, forKey: "lastRefreshDate")
+        if only == nil {
+            UserDefaults.standard.set(Date.now.timeIntervalSince1970, forKey: "lastRefreshDate")
+        }
         return true
     }
 
