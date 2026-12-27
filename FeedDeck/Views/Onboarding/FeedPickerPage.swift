@@ -1,10 +1,3 @@
-//
-//  FeedPickerPage.swift
-//  SwiftRSS
-//
-//  Created by Zabir Raihan on 02/04/2026.
-//
-
 import SwiftUI
 import SwiftMediaViewer
 

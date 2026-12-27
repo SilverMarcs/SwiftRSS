@@ -1,10 +1,3 @@
-//
-//  Toolbar++.swift
-//  SwiftRSS
-//
-//  Created by Zabir Raihan on 15/09/2025.
-//
-
 import SwiftUI
 
 extension ToolbarItemPlacement {

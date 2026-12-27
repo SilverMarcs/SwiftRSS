@@ -1,10 +1,3 @@
-//
-//  FeedItem.swift
-//  SwiftRSS
-//
-//  Created by Zabir Raihan on 10/09/2025.
-//
-
 import Foundation
 
 nonisolated struct FeedItem: Sendable {

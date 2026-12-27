@@ -1,10 +1,3 @@
-//
-//  DiscoverFeedsView.swift
-//  FeedDeck
-//
-//  Created by Zabir Raihan on 08/04/2026.
-//
-
 import SwiftUI
 import SwiftData
 

@@ -1,10 +1,3 @@
-//
-//  Device.swift
-//  SwiftRSS
-//
-//  Created by Antigravity on 01/06/2026.
-//
-
 import SwiftUI
 
 enum Device {

@@ -1,10 +1,3 @@
-//
-//  Article.swift
-//  SwiftRSS
-//
-//  Created by Zabir Raihan on 03/10/2025.
-//
-
 import Foundation
 import SwiftData
 
