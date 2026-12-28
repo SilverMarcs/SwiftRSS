@@ -124,7 +124,9 @@ final class FeedStore {
             let newest = datesByID.sorted {
                 $0.value == $1.value ? $0.key < $1.key : $0.value > $1.value
             }
-            retainedIDs = Set(newest.prefix(50).map(\.key))
+            // Starred articles are kept even when they fall outside the newest 50.
+            let starredIDs = storedArticles.lazy.filter(\.isStarred).map(\.articleID)
+            retainedIDs = Set(newest.prefix(50).map(\.key)).union(starredIDs)
         } else {
             retainedIDs = Set(datesByID.keys)
         }
