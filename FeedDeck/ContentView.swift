@@ -63,36 +63,20 @@ struct ContentView: View {
             }
             #else
             .toolbar {
-                if isIPad {
-                    ToolbarItem(placement: .platformBar) {
-                        Button("Settings", systemImage: "gear") {
-                            showSettings.toggle()
-                        }
-                        .labelStyle(.titleAndIcon)
+                ToolbarItem(placement: isIPad ? .topBarLeading : .automatic) {
+                    Button("Settings", systemImage: "gear") {
+                        showSettings.toggle()
                     }
-                    .matchedTransitionSource(id: "settings", in: transition)
-                } else {
-                    ToolbarItem {
-                        Button("Settings", systemImage: "gear") {
-                            showSettings.toggle()
-                        }
-                    }
-                    .matchedTransitionSource(id: "settings", in: transition)
                 }
+                .matchedTransitionSource(id: "settings", in: transition)
 
                 ToolbarSpacer(.flexible, placement: .platformBar)
 
                 ToolbarItem(placement: .platformBar) {
-                    if isIPad {
-                        Button("Add Feed", systemImage: "plus") {
-                            showAddFeed.toggle()
-                        }
-                    } else {
-                        Button("Add Feed", systemImage: "plus") {
-                            showAddFeed.toggle()
-                        }
-                        .buttonStyle(.glassProminent)
+                    Button("Add Feed", systemImage: "plus") {
+                        showAddFeed.toggle()
                     }
+                    .buttonStyle(.glassProminent)
                 }
                 .matchedTransitionSource(id: "add-feed", in: transition)
             }
