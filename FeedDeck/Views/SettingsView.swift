@@ -79,6 +79,10 @@ struct SettingsView: View {
                 #endif
 
                 Section {
+                    SupportButton(appName: "FeedDeck")
+                }
+
+                Section {
                     HStack {
                         Spacer()
                         LynkSphereByline()

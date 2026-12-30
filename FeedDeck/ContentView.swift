@@ -13,6 +13,8 @@ struct ContentView: View {
     @State private var selectedFilter: ArticleFilter? = Device.isMacOrPad ? .today : nil
     @State private var selectedArticle: Article?
     @State private var detailPath = NavigationPath()
+    @State private var showTip = false
+    @AppStorage("tipArticleOpenCount") private var articleOpenCount = 0
 
     @AppStorage("openLinksInReaderView") private var openLinksInReaderView = true
     @AppStorage("lastRefreshDate") private var lastRefreshDate: Double = 0
@@ -120,6 +122,14 @@ struct ContentView: View {
                 .navigationTransition(.zoom(sourceID: "settings", in: transition))
                 #endif
         }
+        .onChange(of: selectedArticle) { _, article in
+            showTip = false
+            guard article?.link != nil, TipStore.canPrompt, hasCompletedOnboarding,
+                  !showAddFeed, !showSettings else { return }
+            articleOpenCount = min(articleOpenCount + 1, 5)
+            showTip = articleOpenCount == 5
+        }
+        .tipPrompt(appName: "FeedDeck", isPresented: $showTip)
         .task(id: scenePhase) {
             if scenePhase == .active {
                 let oneHour: TimeInterval = 3600

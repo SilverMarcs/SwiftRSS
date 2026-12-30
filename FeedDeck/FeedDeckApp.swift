@@ -7,6 +7,7 @@ struct FeedDeckApp: App {
     @State var store: FeedStore
 
     init() {
+        TipStore.start()
         let container = try! ModelContainer(
             for: Feed.self, Article.self,
             configurations: ModelConfiguration(cloudKitDatabase: .automatic)
